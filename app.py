@@ -22,7 +22,14 @@ client = Groq(api_key=api_key)
 # --- 3. Cargar el Modelo de Machine Learning Entrenado ---
 @st.cache_resource
 def cargar_modelo_ml():
-    return joblib.load('modelo_riesgo.pkl')
+    try:
+        return joblib.load('modelo_riesgo.pkl')
+    except Exception:
+        from sklearn.ensemble import RandomForestClassifier
+        df = pd.read_csv('alumnos.csv').dropna()
+        m = RandomForestClassifier(n_estimators=100, random_state=42)
+        m.fit(df[['asistencia', 'promedio', 'horas_estudio']], df['riesgo'])
+        return m
 
 modelo = cargar_modelo_ml()
 
